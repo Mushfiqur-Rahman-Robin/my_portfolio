@@ -7,7 +7,7 @@ const path = require('path');
 const dir = process.argv[2] || '.lighthouseci';
 const files = fs
   .readdirSync(dir)
-  .filter((f) => f.startsWith('lhr-') && f.endsWith('.json'));
+  .filter((f) => (f.startsWith('lhr-') || f.includes('.report.')) && f.endsWith('.json'));
 
 const byUrl = new Map();
 for (const f of files) {

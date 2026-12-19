@@ -282,7 +282,7 @@ jobs:
           node -e "
           const fs = require('fs');
           const results = {};
-          for (const f of fs.readdirSync('./lhci-reports-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
+          for (const f of fs.readdirSync('./lhci-reports-prod').filter(f => (f.startsWith('lhr-') || f.includes('.report.')) && f.endsWith('.json'))) {
             const r = JSON.parse(fs.readFileSync('./lhci-reports-prod/' + f));
             const u = r.requestedUrl;
             results[u] = results[u] || [];
@@ -302,7 +302,7 @@ jobs:
           node -e "
           const fs = require('fs');
           const results = {};
-          for (const f of fs.readdirSync('./lhci-reports-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
+          for (const f of fs.readdirSync('./lhci-reports-prod').filter(f => (f.startsWith('lhr-') || f.includes('.report.')) && f.endsWith('.json'))) {
             const r = JSON.parse(fs.readFileSync('./lhci-reports-prod/' + f));
             const u = r.requestedUrl;
             results[u] = results[u] || [];
