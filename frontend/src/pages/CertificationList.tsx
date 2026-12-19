@@ -10,6 +10,7 @@ interface Certification {
   credential_url?: string;
   issue_date: string;
   image?: string;
+  image_thumbnail?: string | null;
   display_order: number;
 }
 
@@ -83,7 +84,7 @@ const CertificationList: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="list-page-container">
+      <div className="list-page-container is-loading">
         <p className="loading-message">Loading certifications...</p>
       </div>
     );
@@ -95,12 +96,17 @@ const CertificationList: React.FC = () => {
       {error && <p className="error">{error}</p>}
       <div className="items-grid">
         {certifications.length > 0 ? (
-          certifications.map((cert) => (
+          certifications.map((cert, certIndex) => (
             <div key={cert.id} className="list-card">
               <h2>{cert.name}</h2>
               <p className="item-organization">{cert.issuing_organization}</p>
               {cert.image && (
-                <img src={cert.image} alt={cert.name} className="item-image" />
+                <img
+                  src={cert.image_thumbnail || cert.image}
+                  alt={cert.name}
+                  className="item-image"
+                  fetchPriority={certIndex === 0 ? "high" : undefined}
+                />
               )}
               <p className="item-date">
                 Issued: {new Date(cert.issue_date).toLocaleDateString()}

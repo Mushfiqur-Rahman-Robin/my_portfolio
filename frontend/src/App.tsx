@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.tsx';
 import Footer from './components/Footer.tsx';
@@ -24,6 +24,39 @@ const PageLoader = () => (
     Loading...
   </div>
 );
+
+// Mount the chatbot only once the browser is idle. Without this, the widget's
+// chunk (and the 42 KiB axios chunk it depends on) is fetched during the
+// initial load, competing with the critical path and dragging LCP down.
+function DeferredChatbot() {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) setShow(true);
+    };
+
+    // requestIdleCallback alone can be starved on a busy main thread, so the
+    // timeout option guarantees the widget always appears.
+    if (window.requestIdleCallback) {
+      const idleId = window.requestIdleCallback(reveal, { timeout: 3000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timeoutId = window.setTimeout(reveal, 2000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
+
+  if (!show) return null;
+  return <ChatbotWidget />;
+}
 
 function VisitorTracker() {
   const location = useLocation();
@@ -75,7 +108,7 @@ function App() {
         <Footer />
       </div>
       <Suspense fallback={null}>
-        <ChatbotWidget />
+        <DeferredChatbot />
       </Suspense>
     </Router>
   );

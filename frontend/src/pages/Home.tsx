@@ -12,6 +12,7 @@ interface Project {
   title: string;
   description: string;
   image: string;
+  image_thumbnail?: string | null;
   project_url?: string;
   repo_url?: string;
   tags: string[];
@@ -132,7 +133,7 @@ const Home: React.FC = () => {
                     <h3>{truncateText(project.title, 74)}</h3>
                     {project.image && (
                       <div className="project-preview-image-frame">
-                        <img src={project.image} alt={project.title} className="project-preview-image" loading="lazy" decoding="async" />
+                        <img src={project.image_thumbnail || project.image} alt={project.title} className="project-preview-image" loading="lazy" decoding="async" />
                       </div>
                     )}
                     <p className="project-preview-description">
@@ -148,7 +149,7 @@ const Home: React.FC = () => {
                   </Link>
                   <div className="project-preview-actions">
                     {project.project_url && (
-                      <a href={project.project_url} target="_blank" rel="noopener noreferrer" className="btn primary" aria-label={`View ${project.title} live`}>
+                      <a href={project.project_url} target="_blank" rel="noopener noreferrer" className="btn primary" aria-label={`View Live — ${project.title}`}>
                         View Live
                       </a>
                     )}

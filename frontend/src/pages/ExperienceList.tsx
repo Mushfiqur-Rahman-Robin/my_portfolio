@@ -93,7 +93,7 @@ const ExperienceList: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="experience-list-container">
+            <div className="experience-list-container is-loading">
                 <p className="loading-message">Loading experiences...</p>
             </div>
         );

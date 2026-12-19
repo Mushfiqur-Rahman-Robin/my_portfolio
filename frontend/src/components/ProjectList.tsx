@@ -10,6 +10,7 @@ interface Project {
   title: string;
   description: string;
   image: string; // This is now the banner image
+  image_thumbnail?: string | null;
   project_url?: string;
   repo_url?: string;
   tags: string[];
@@ -153,7 +154,7 @@ const ProjectList: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="project-list-container">
+      <div className="project-list-container is-loading">
         <p className="loading-message">Loading projects...</p>
       </div>
     );
@@ -182,7 +183,7 @@ const ProjectList: React.FC = () => {
       {error && <p className="error">{error}</p>}
       <div className="projects-grid">
         {projects.length > 0 ? (
-          projects.map((project) => (
+          projects.map((project, projectIndex) => (
             <div key={project.id} className="project-card">
               <Link
                 to={`/projects/${project.id}`}
@@ -191,7 +192,13 @@ const ProjectList: React.FC = () => {
                 <h2>{truncateText(project.title, 74)}</h2>
                 {project.image && (
                   <div className="project-card-image-frame">
-                    <img src={project.image} alt={project.title} loading="lazy" decoding="async" />
+                    <img
+                      src={project.image_thumbnail || project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority={projectIndex === 0 ? "high" : undefined}
+                    />
                   </div>
                 )}
                 <p>
@@ -213,7 +220,7 @@ const ProjectList: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn primary"
-                    aria-label={`View ${project.title} live`}
+                    aria-label={`View Live — ${project.title}`}
                   >
                     View Live
                   </a>
@@ -230,6 +237,7 @@ const ProjectList: React.FC = () => {
                 )}
                 <Link to={`/projects/${project.id}`} className="btn secondary">
                   Learn More
+                  <span className="sr-only"> about {truncateText(project.title, 74)}</span>
                 </Link>
               </div>
             </div>

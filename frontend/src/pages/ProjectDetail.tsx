@@ -15,6 +15,7 @@ interface Project {
   title: string;
   description: string; // This contains the rich HTML content
   image: string;
+  image_thumbnail?: string | null;
   project_url?: string;
   repo_url?: string;
   tags: string[];
@@ -66,7 +67,7 @@ const ProjectDetail: React.FC = () => {
   }, [loading, project]);
 
   if (loading) {
-    return <div className="project-detail-container"><p className="loading-message">Loading project details...</p></div>;
+    return <div className="project-detail-container is-loading"><p className="loading-message">Loading project details...</p></div>;
   }
 
   if (error) {
@@ -82,7 +83,14 @@ const ProjectDetail: React.FC = () => {
       <h1 className="project-title">{project.title}</h1>
 
       {project.image && (
-        <img src={project.image} alt={project.title} className="project-main-image" decoding="async" />
+        <img
+          src={project.image}
+          srcSet={project.image_thumbnail ? `${project.image_thumbnail} 640w, ${project.image} 1600w` : undefined}
+          sizes="800px"
+          alt={project.title}
+          className="project-main-image"
+          decoding="async"
+        />
       )}
 
       {project.gallery_images && project.gallery_images.length > 0 && (

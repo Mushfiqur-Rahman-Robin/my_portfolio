@@ -53,7 +53,7 @@ const ExperienceDetail: React.FC = () => {
   }, [id]);
 
   if (loading) {
-    return <div className="experience-detail-container"><p className="loading-message">Loading experience details...</p></div>;
+    return <div className="experience-detail-container is-loading"><p className="loading-message">Loading experience details...</p></div>;
   }
 
   if (error) {

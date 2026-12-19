@@ -124,8 +124,10 @@
 
 .btn.secondary {
   background-color: transparent;
-  color: #0e7490;
-  border: 2px solid #0e7490;
+  /* #0e7490 on the card background only reached 3.14:1 (needs 4.5:1).
+     #14a3bf clears 5.6:1 while staying in the same teal family. */
+  color: #14a3bf;
+  border: 2px solid #14a3bf;
 }
 
 .btn.secondary:hover {
@@ -294,7 +296,7 @@
   color: #ffffff;
   padding: 0.3rem 0.6rem;
   border-radius: 5px;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.2;
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
@@ -430,7 +432,7 @@
   }
 
   .tag-badge {
-    font-size: 0.75rem;
+    font-size: 0.9rem;
   }
 
   .project-preview-actions {

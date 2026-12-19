@@ -153,6 +153,19 @@ select {
   margin: 1.6rem 0;
 }
 
+/* While a data-driven page is still loading, reserve the full viewport so the
+   footer starts below the fold. Without this, the footer is visible on first
+   paint and gets pushed down when the content arrives, which registers as a
+   large layout shift (CLS ~0.3 on list pages). */
+.list-page-container.is-loading,
+.project-list-container.is-loading,
+.resume-container.is-loading,
+.experience-list-container.is-loading,
+.project-detail-container.is-loading,
+.experience-detail-container.is-loading {
+  min-height: 100vh;
+}
+
 .error {
   color: #f87171;
   text-align: center;

@@ -250,7 +250,7 @@
 
   .msg {
     padding: 0.4rem 0.7rem;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     border-radius: 16px;
   }
 
@@ -261,13 +261,13 @@
 
   .chatbot-input-form input {
     padding: 0.4rem 0.7rem;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     border-radius: 18px;
   }
 
   .chatbot-input-form button {
     padding: 0.4rem 0.8rem;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     border-radius: 18px;
   }
 }

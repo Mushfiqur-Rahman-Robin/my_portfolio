@@ -9,6 +9,7 @@ interface Achievement {
   description: string;
   date: string;
   image?: string;
+  image_thumbnail?: string | null;
   display_order: number;
 }
 
@@ -82,7 +83,7 @@ const AchievementList: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="list-page-container">
+      <div className="list-page-container is-loading">
         <p className="loading-message">Loading achievements...</p>
       </div>
     );
@@ -98,7 +99,7 @@ const AchievementList: React.FC = () => {
             <div key={ach.id} className="list-card">
               <h2>{ach.title}</h2>
               {ach.image && (
-                <img src={ach.image} alt={ach.title} className="item-image" />
+                <img src={ach.image_thumbnail || ach.image} alt={ach.title} className="item-image" />
               )}
               <p className="item-description">{ach.description}</p>
               <p className="item-date">

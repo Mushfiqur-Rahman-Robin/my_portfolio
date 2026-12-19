@@ -41,13 +41,13 @@ const Contact: React.FC = () => {
 
       <div className="contact-methods">
         <div className="contact-item">
-          <h3>Email</h3>
+          <h2>Email</h2>
           <p className="contact-info-link">
             <a href="mailto:mushfiqur.rahman.robin@gmail.com">mushfiqur.rahman.robin@gmail.com</a>
           </p>
         </div>
         <div className="contact-item">
-          <h3>LinkedIn</h3>
+          <h2>LinkedIn</h2>
           <p className="contact-info-link">
             <a href="https://linkedin.com/in/mushfiqur--rahman" target="_blank" rel="noopener noreferrer">
               linkedin.com/in/mushfiqur-rahman
@@ -55,7 +55,7 @@ const Contact: React.FC = () => {
           </p>
         </div>
         <div className="contact-item">
-          <h3>GitHub</h3>
+          <h2>GitHub</h2>
           <p className="contact-info-link">
             <a href="https://github.com/Mushfiqur-Rahman-Robin" target="_blank" rel="noopener noreferrer">
               github.com/Mushfiqur-Rahman-Robin

@@ -41,7 +41,7 @@ const Resume: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="resume-container">
+      <div className="resume-container is-loading">
         <p className="loading-message">Loading resume...</p>
       </div>
     );

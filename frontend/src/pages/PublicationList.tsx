@@ -83,7 +83,7 @@ const PublicationList: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="list-page-container">
+      <div className="list-page-container is-loading">
         <p className="loading-message">Loading publications...</p>
       </div>
     );
