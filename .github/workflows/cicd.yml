@@ -218,14 +218,14 @@ jobs:
       - name: Summarize per-page scores
         if: always()
         working-directory: ./frontend
-        run: node .github/lhci-summary.js .lighthouseci
+        run: node ../.github/lhci-summary.js lhci-reports
 
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports-${{ matrix.form-factor }}
-          path: frontend/.lighthouseci/*
+          path: frontend/lhci-reports
           if-no-files-found: ignore
 
   deploy:
@@ -276,8 +276,8 @@ jobs:
           node -e "
           const fs = require('fs');
           const results = {};
-          for (const f of fs.readdirSync('./.lighthouseci-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
-            const r = JSON.parse(fs.readFileSync('./.lighthouseci-prod/' + f));
+          for (const f of fs.readdirSync('./lhci-reports-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
+            const r = JSON.parse(fs.readFileSync('./lhci-reports-prod/' + f));
             const u = r.requestedUrl;
             results[u] = results[u] || [];
             results[u].push(Object.entries(r.categories).map(([k, v]) => k + ':' + (v.score === null ? 'n/a' : Math.round(v.score * 100))).join(' '));
@@ -296,8 +296,8 @@ jobs:
           node -e "
           const fs = require('fs');
           const results = {};
-          for (const f of fs.readdirSync('./.lighthouseci-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
-            const r = JSON.parse(fs.readFileSync('./.lighthouseci-prod/' + f));
+          for (const f of fs.readdirSync('./lhci-reports-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
+            const r = JSON.parse(fs.readFileSync('./lhci-reports-prod/' + f));
             const u = r.requestedUrl;
             results[u] = results[u] || [];
             results[u].push(Object.entries(r.categories).map(([k, v]) => k + ':' + (v.score === null ? 'n/a' : Math.round(v.score * 100))).join(' '));
@@ -310,5 +310,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-prod-reports
-          path: frontend/.lighthouseci-prod/
+          path: frontend/lhci-reports-prod/
           if-no-files-found: ignore

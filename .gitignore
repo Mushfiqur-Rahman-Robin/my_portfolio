@@ -69,6 +69,8 @@ codetotext.py
 codebase_content.txt
 
 # Lighthouse CI report output
+frontend/lhci-reports/
+frontend/lhci-reports-prod/
 frontend/.lighthouseci/
 frontend/.lighthouseci-prod/
 

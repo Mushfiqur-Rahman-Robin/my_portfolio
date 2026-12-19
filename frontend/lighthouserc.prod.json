@@ -10,7 +10,7 @@
     },
     "upload": {
       "target": "filesystem",
-      "outputDir": "./.lighthouseci-prod"
+      "outputDir": "./lhci-reports-prod"
     }
   }
 }
