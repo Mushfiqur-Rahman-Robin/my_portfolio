@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-19
+
+### Lighthouse CI Gates (perf/lighthouse-ci-gates)
+- **Lighthouse is now a hard CI gate** (`.github/workflows/cicd.yml` → `lighthouse-gates` job): every PR and push to `main` audits **all 9 public routes** of the production build served by `vite preview`, on **mobile and desktop**, 3 runs each with **median aggregation**. Assertions: all four categories **≥ 95**, plus LCP ≤ 2500 ms, CLS ≤ 0.1, TBT ≤ 200 ms. A failing gate blocks `deploy`.
+- The CI audit build bakes same-origin API URLs (`VITE_API_URL=/api/v1/`) and points the preview proxy at the real API (`VITE_PROXY_TARGET`, overridable in `vite.config.ts`), so the audit sees real content without cross-origin console-error noise.
+- After each production deploy, a **non-blocking Lighthouse report** runs against the live site (mobile + desktop, 3 runs median) and uploads reports as workflow artifacts. Report-only because scores from a remote runner vary with network distance to the VPS; the hard gate runs on the locally-served production build instead.
+- Config lives in `frontend/lighthouserc.json` (gate) and `frontend/lighthouserc.prod.json` (report); `@lhci/cli` is pinned as a devDependency.
+
+### Performance & Core Web Vitals
+- **nginx gzip** enabled in `frontend/nginx.conf` for JS/CSS/JSON/SVG — assets were previously served uncompressed (~190 KiB waste per load, delaying first paint).
+- **Chatbot mount deferred to browser idle** (`DeferredChatbot` in `App.tsx` with `requestIdleCallback` + a 3 s timeout fallback): the 42 KiB axios chunk no longer loads during the critical path.
+- **Layout-shift elimination on data-driven pages**: loading states now reserve `min-height: 100vh` (`.is-loading` on all list/detail containers), so the footer no longer registers a large shift when content arrives (CLS 0.25–0.55 → ~0); the project detail banner uses a fixed-height `object-fit: contain` box; the first card image on `/projects` and `/certifications` gets `fetchpriority="high"`.
+- **WebP thumbnails** (`image_thumbnail`, 640 px, q80) for `Project`, `Certification`, and `Achievement`: generated on upload (signals) and backfillable with the new `python manage.py generate_thumbnails` management command (dry-run default, `--apply`, `--regenerate`). Uploads larger than 1600 px are downscaled during WebP conversion. List/preview cards use the thumbnail with graceful fallback to the full image; the project detail banner uses `srcset` (640w thumb + 1600w full).
+
+### Accessibility & SEO
+- `.btn.secondary` text/border contrast raised from 3.14:1 to 5.6:1 (`#0e7490` → `#14a3bf` on the dark card background).
+- Fixed the `label-content-name-mismatch` violations: the "View Live" buttons' `aria-label` now contains the visible text (`View Live — <title>`).
+- Contact page heading order fixed (contact method `h3` → `h2`, visuals unchanged via selectors).
+- "Learn More" links on `/projects` now include the project title via a visually-hidden span (descriptive link text for SEO).
+- All sub-12px computed text on mobile raised above the 12px legibility threshold (footer links/copyright, tag badges, project card copy, chatbot, skill level labels) — `@media (max-width: 480px)` scales `html` to 14 px, which had pushed several rem-based sizes below the line.
+
 ## 2026-08-27
 
 ### Added
