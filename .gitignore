@@ -67,3 +67,10 @@ dist-ssr/
 # Others
 codetotext.py
 codebase_content.txt
+
+# Lighthouse CI report output
+frontend/.lighthouseci/
+frontend/.lighthouseci-prod/
+
+# Pytest scratch database
+backend/test_db.sqlite3

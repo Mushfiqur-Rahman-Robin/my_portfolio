@@ -1,0 +1,16 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["https://mushfiqurrahmanrobin.com/"],
+      "numberOfRuns": 3,
+      "settings": {}
+    },
+    "assert": {
+      "assertions": {}
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "./.lighthouseci-prod"
+    }
+  }
+}

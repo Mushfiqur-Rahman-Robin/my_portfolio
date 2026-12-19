@@ -173,8 +173,58 @@ jobs:
         working-directory: ./frontend
         run: npm run build
 
+  lighthouse-gates:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        form-factor: [mobile, desktop]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      # Same-origin API URLs (/api/v1/) so the preview server proxies to the
+      # real API. Auditing localhost without this would produce cross-origin
+      # console errors and fail the Best Practices gate for the wrong reason.
+      - name: Build production bundle
+        working-directory: ./frontend
+        env:
+          VITE_API_URL: /api/v1/
+        run: npm run build
+
+      - name: Run Lighthouse CI gates (${{ matrix.form-factor }})
+        working-directory: ./frontend
+        env:
+          VITE_PROXY_TARGET: https://api.mushfiqurrahmanrobin.com
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          if [ "${{ matrix.form-factor }}" = "desktop" ]; then
+            npx lhci autorun --config=lighthouserc.json --collect.settings.preset=desktop
+          else
+            npx lhci autorun --config=lighthouserc.json
+          fi
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports-${{ matrix.form-factor }}
+          path: frontend/.lighthouseci/
+          if-no-files-found: ignore
+
   deploy:
-    needs: [backend-checks, frontend-checks]
+    needs: [backend-checks, frontend-checks, lighthouse-gates]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
 
@@ -200,3 +250,60 @@ jobs:
             docker image prune -f || true
             after_count=$(docker image ls --filter "dangling=true" -q | wc -l)
             echo "Dangling image count after cleanup: $after_count"
+
+      # Post-deploy production audit. Report-only (no assertions): scores from a
+      # remote runner vary with network distance to the VPS, so a hard gate here
+      # would block deploys on noise. The hard gate lives in `lighthouse-gates`
+      # on the production build served locally. Set CHROME_PATH explicitly;
+      # GitHub-hosted runners ship Google Chrome at this path.
+      - name: Checkout code (for Lighthouse config)
+        if: success()
+        uses: actions/checkout@v5
+
+      - name: Production Lighthouse report (mobile)
+        if: success()
+        continue-on-error: true
+        working-directory: ./frontend
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.prod.json
+          node -e "
+          const fs = require('fs');
+          const results = {};
+          for (const f of fs.readdirSync('./.lighthouseci-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
+            const r = JSON.parse(fs.readFileSync('./.lighthouseci-prod/' + f));
+            const u = r.requestedUrl;
+            results[u] = results[u] || [];
+            results[u].push(Object.entries(r.categories).map(([k, v]) => k + ':' + (v.score === null ? 'n/a' : Math.round(v.score * 100))).join(' '));
+          }
+          for (const [u, scores] of Object.entries(results)) console.log(u, '->', scores.join(' | '));
+          "
+
+      - name: Production Lighthouse report (desktop)
+        if: success()
+        continue-on-error: true
+        working-directory: ./frontend
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.prod.json --collect.settings.preset=desktop
+          node -e "
+          const fs = require('fs');
+          const results = {};
+          for (const f of fs.readdirSync('./.lighthouseci-prod').filter(f => f.startsWith('lhr-') && f.endsWith('.json'))) {
+            const r = JSON.parse(fs.readFileSync('./.lighthouseci-prod/' + f));
+            const u = r.requestedUrl;
+            results[u] = results[u] || [];
+            results[u].push(Object.entries(r.categories).map(([k, v]) => k + ':' + (v.score === null ? 'n/a' : Math.round(v.score * 100))).join(' '));
+          }
+          for (const [u, scores] of Object.entries(results)) console.log(u, '->', scores.join(' | '));
+          "
+
+      - name: Upload production Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-prod-reports
+          path: frontend/.lighthouseci-prod/
+          if-no-files-found: ignore
