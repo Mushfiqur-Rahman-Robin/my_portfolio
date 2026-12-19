@@ -13,6 +13,32 @@ const Resume: React.FC = () => {
   const [resume, setResume] = useState<ResumeFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  // The embedded PDF is several MB. Mounting it during the initial load both
+  // competes with the critical path and makes its insertion race with first
+  // paint, which registers as a large layout shift. The viewer box reserves
+  // the iframe's space (CSS min-height), so mounting it later never reflows
+  // the page.
+  const [showPdf, setShowPdf] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!resume) return;
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) setShowPdf(true);
+    };
+    if (window.requestIdleCallback) {
+      const idleId = window.requestIdleCallback(reveal, { timeout: 3000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+    const timeoutId = window.setTimeout(reveal, 2000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [resume]);
 
   useEffect(() => {
     const fetchResume = async () => {
@@ -63,19 +89,23 @@ const Resume: React.FC = () => {
           >
             Download PDF
           </a>
-          {/* Using iframe for PDF display */}
-          <iframe
-            src={resume.pdf_file}
-            title={resume.title}
-            width="100%"
-            height="800px"
-            style={{ border: 'none' }}
-          >
-            This browser does not support PDFs. Please download the PDF to view it:
-            <a href={resume.pdf_file} target="_blank" rel="noopener noreferrer">
-              Download Resume
-            </a>
-          </iframe>
+          {/* PDF viewer box reserves the iframe's space; the multi-MB PDF
+              iframe mounts once the browser is idle (see above). */}
+          <div className="pdf-viewer-placeholder" aria-hidden="true" style={showPdf ? { display: 'none' } : undefined} />
+          {showPdf && (
+            <iframe
+              src={resume.pdf_file}
+              title={resume.title}
+              width="100%"
+              height="800px"
+              style={{ border: 'none' }}
+            >
+              This browser does not support PDFs. Please download the PDF to view it:
+              <a href={resume.pdf_file} target="_blank" rel="noopener noreferrer">
+                Download Resume
+              </a>
+            </iframe>
+          )}
           <p className="download-text">
             If the PDF does not load, you can{' '}
             <a href={resume.pdf_file} target="_blank" rel="noopener noreferrer">

@@ -38,6 +38,15 @@
   background-color: #fff; /* Ensure white background for PDF viewer */
 }
 
+/* Reserves the embedded PDF's space while the iframe waits to mount (see
+   Resume.tsx) so its later appearance never reflows the page. Matches the
+   iframe's 800px height attribute. */
+.pdf-viewer-placeholder {
+  width: 100%;
+  height: 800px;
+  background-color: #fff;
+}
+
 /* Styles for the download PDF button */
 .download-pdf-button {
   position: absolute;
