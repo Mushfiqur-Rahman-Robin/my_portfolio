@@ -24,6 +24,12 @@ class Project(models.Model):
         upload_to="projects/banners/",
         help_text="Main image for project preview/banner",
     )
+    image_thumbnail = models.ImageField(
+        upload_to="projects/banners/thumbs/",
+        blank=True,
+        null=True,
+        help_text="Downscaled WebP copy of the banner for list/preview cards (auto-generated).",
+    )
     project_url = models.URLField(blank=True, null=True)
     repo_url = models.URLField(blank=True, null=True)
     tags = models.ManyToManyField(Tag, related_name="projects", blank=True)
@@ -82,6 +88,12 @@ class Certification(models.Model):
     credential_url = models.URLField(blank=True, null=True)
     issue_date = models.DateField()
     image = models.ImageField(upload_to="certifications/", blank=True, null=True)
+    image_thumbnail = models.ImageField(
+        upload_to="certifications/thumbs/",
+        blank=True,
+        null=True,
+        help_text="Downscaled WebP copy of the image for list cards (auto-generated).",
+    )
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -99,6 +111,12 @@ class Achievement(models.Model):
     description = models.TextField()
     date = models.DateField()
     image = models.ImageField(upload_to="achievements/", blank=True, null=True)
+    image_thumbnail = models.ImageField(
+        upload_to="achievements/thumbs/",
+        blank=True,
+        null=True,
+        help_text="Downscaled WebP copy of the image for list cards (auto-generated).",
+    )
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:

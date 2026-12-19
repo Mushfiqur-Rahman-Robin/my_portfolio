@@ -4,12 +4,13 @@ import os
 from functools import wraps
 
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from .chromadb_utils import add_or_update_node, delete_node
 from .models import Achievement, Certification, Experience, ExperiencePhoto, Project, ProjectImage, Publication, Resume
-from .utils import clean_html, convert_image_to_webp, extract_pdf_text  # ADDED clean_html import
+from .utils import clean_html, convert_image_to_webp, extract_pdf_text, generate_image_thumbnail_bytes  # ADDED clean_html import
 
 
 def run_when_chroma_enabled(func):
@@ -157,8 +158,10 @@ def delete_file_if_exists(file_field):
             print(f"ERROR: Failed to delete file {file_field.name} from path {file_field.path if hasattr(file_field, 'path') else 'N/A'}: {e}")
 
 
-def convert_new_image_if_needed(instance, field_name="image"):
-    """Convert newly assigned image uploads to WebP while leaving existing stored files unchanged."""
+def convert_new_image_if_needed(instance, field_name="image", thumbnail_field=None, max_dimension=None):
+    """Converts newly assigned image uploads to WebP while leaving existing
+    stored files unchanged. When `thumbnail_field` is given, a downscaled
+    thumbnail is generated for the new image at the same time."""
     image_field = getattr(instance, field_name, None)
     if not image_field:
         return
@@ -166,7 +169,11 @@ def convert_new_image_if_needed(instance, field_name="image"):
     if getattr(image_field, "_committed", True):
         return
 
-    setattr(instance, field_name, convert_image_to_webp(image_field))
+    setattr(instance, field_name, convert_image_to_webp(image_field, max_dimension=max_dimension))
+
+    if thumbnail_field:
+        thumbnail = generate_image_thumbnail_bytes(getattr(instance, field_name))
+        setattr(instance, thumbnail_field, ContentFile(thumbnail, name="thumb.webp"))
 
 
 # --- Project File Deletion ---
@@ -174,6 +181,7 @@ def convert_new_image_if_needed(instance, field_name="image"):
 def delete_project_main_image(sender, instance, **kwargs):
     """Delete the main project image when a Project is deleted."""
     delete_file_if_exists(instance.image)
+    delete_file_if_exists(instance.image_thumbnail)
 
 
 @receiver(post_delete, sender=ProjectImage)
@@ -187,12 +195,14 @@ def delete_project_gallery_image(sender, instance, **kwargs):
 def delete_certification_image(sender, instance, **kwargs):
     """Delete certification image when a Certification is deleted."""
     delete_file_if_exists(instance.image)
+    delete_file_if_exists(instance.image_thumbnail)
 
 
 @receiver(post_delete, sender=Achievement)
 def delete_achievement_image(sender, instance, **kwargs):
     """Delete achievement image when an Achievement is deleted."""
     delete_file_if_exists(instance.image)
+    delete_file_if_exists(instance.image_thumbnail)
 
 
 # --- Experience Photo Deletion ---
@@ -213,7 +223,7 @@ def delete_resume_file(sender, instance, **kwargs):
 @receiver(pre_save, sender=Project)
 def delete_old_project_image_on_update(sender, instance, **kwargs):
     """Delete the old main image file when a new one is uploaded for Project."""
-    convert_new_image_if_needed(instance)
+    convert_new_image_if_needed(instance, thumbnail_field="image_thumbnail")
 
     if not instance.pk:  # Object is being created, not updated
         return
@@ -221,6 +231,10 @@ def delete_old_project_image_on_update(sender, instance, **kwargs):
         old_instance = sender.objects.get(pk=instance.pk)
         if old_instance.image and old_instance.image.name != instance.image.name:
             delete_file_if_exists(old_instance.image)
+            # The thumbnail belongs to the replaced image, so drop it too;
+            # a fresh one is generated for the new upload.
+            if old_instance.image_thumbnail:
+                delete_file_if_exists(old_instance.image_thumbnail)
     except sender.DoesNotExist:
         pass  # Old instance not found, nothing to delete (shouldn't happen with instance.pk check)
 
@@ -243,7 +257,7 @@ def delete_old_project_gallery_image_on_update(sender, instance, **kwargs):
 @receiver(pre_save, sender=Certification)
 def delete_old_certification_image_on_update(sender, instance, **kwargs):
     """Delete the old image file when a new one is uploaded for Certification."""
-    convert_new_image_if_needed(instance)
+    convert_new_image_if_needed(instance, thumbnail_field="image_thumbnail")
 
     if not instance.pk:
         return
@@ -251,6 +265,8 @@ def delete_old_certification_image_on_update(sender, instance, **kwargs):
         old_instance = sender.objects.get(pk=instance.pk)
         if old_instance.image and old_instance.image.name != instance.image.name:
             delete_file_if_exists(old_instance.image)
+            if old_instance.image_thumbnail:
+                delete_file_if_exists(old_instance.image_thumbnail)
     except sender.DoesNotExist:
         pass
 
@@ -258,7 +274,7 @@ def delete_old_certification_image_on_update(sender, instance, **kwargs):
 @receiver(pre_save, sender=Achievement)
 def delete_old_achievement_image_on_update(sender, instance, **kwargs):
     """Delete the old image file when a new one is uploaded for Achievement."""
-    convert_new_image_if_needed(instance)
+    convert_new_image_if_needed(instance, thumbnail_field="image_thumbnail")
 
     if not instance.pk:
         return
@@ -266,6 +282,8 @@ def delete_old_achievement_image_on_update(sender, instance, **kwargs):
         old_instance = sender.objects.get(pk=instance.pk)
         if old_instance.image and old_instance.image.name != instance.image.name:
             delete_file_if_exists(old_instance.image)
+            if old_instance.image_thumbnail:
+                delete_file_if_exists(old_instance.image_thumbnail)
     except sender.DoesNotExist:
         pass
 
