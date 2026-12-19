@@ -20,11 +20,11 @@ const ChatbotWidget = lazy(() => import('./components/ChatbotWidget.tsx'));
 import './App.css';
 
 const PageLoader = () => (
-  // Reserve the full viewport while a lazy route chunk loads: the app shell
-  // (flex column, min-height 100vh) would otherwise pin the footer inside the
-  // visible area and push it down when the route renders — a large layout
-  // shift on every first navigation (CLS ~0.18-0.35).
-  <div className="loading-message" style={{ padding: '4rem 1rem', textAlign: 'center', minHeight: '100vh' }}>
+  // Reserve the full viewport while a lazy route chunk loads and tag it so the
+  // footer can be hidden (see index.css): the app shell (flex column,
+  // min-height 100vh) would otherwise pin the footer inside the visible area
+  // and shift it whenever the route renders — a large CLS on every navigation.
+  <div className="loading-message route-loading" style={{ padding: '4rem 1rem', textAlign: 'center', minHeight: '100vh' }}>
     Loading...
   </div>
 );

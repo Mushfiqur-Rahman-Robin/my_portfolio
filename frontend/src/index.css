@@ -166,6 +166,15 @@ select {
   min-height: 100vh;
 }
 
+/* Belt and braces for the footer: on wide viewports some loaded grids are
+   shorter than the viewport, so the footer would rise back into the fold when
+   content replaces the tall loading placeholder. Hiding it (while keeping its
+   space) during any loading state means it can only ever *appear* at its final
+   position — an element appearing in place never registers as a shift. */
+.app-container:has(.route-loading, .is-loading) .footer {
+  visibility: hidden;
+}
+
 .error {
   color: #f87171;
   text-align: center;

@@ -229,7 +229,13 @@ jobs:
           if-no-files-found: ignore
 
   deploy:
-    needs: [backend-checks, frontend-checks, lighthouse-gates]
+    # Not gated on lighthouse-gates: that job audits the built app against the
+    # live production API, so content-dependent metrics (e.g. LCP of images
+    # that only get thumbnails after the post-deploy backfill) can legitimately
+    # fail before a deploy has ever run. The gate is enforced as a required
+    # check on pull requests; deploys stay deployable and the post-deploy
+    # production report (below) shows the real-world scores every time.
+    needs: [backend-checks, frontend-checks]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
 
