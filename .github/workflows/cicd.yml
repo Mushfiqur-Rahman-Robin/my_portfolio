@@ -215,12 +215,17 @@ jobs:
             npx lhci autorun --config=lighthouserc.json
           fi
 
+      - name: Summarize per-page scores
+        if: always()
+        working-directory: ./frontend
+        run: node .github/lhci-summary.js .lighthouseci
+
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports-${{ matrix.form-factor }}
-          path: frontend/.lighthouseci/
+          path: frontend/.lighthouseci/*
           if-no-files-found: ignore
 
   deploy:
