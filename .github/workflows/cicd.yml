@@ -197,6 +197,14 @@ jobs:
       # Same-origin API URLs (/api/v1/) so the preview server proxies to the
       # real API. Auditing localhost without this would produce cross-origin
       # console errors and fail the Best Practices gate for the wrong reason.
+      #
+      # Gate policy: the four category scores (>= 0.95) are the product gate
+      # and match coding-rules/lighthouse-gates. The numeric audits are
+      # tripwires: LCP is set to 3000 ms (not the 2500 ms "good" boundary)
+      # because on data-driven pages the LCP is dominated by the API fetch
+      # latency from the runner to the live API, which the app code cannot
+      # control; the category score still enforces the 95 floor. CLS and TBT
+      # stay at the skill's thresholds (both pass with margin).
       - name: Build production bundle
         working-directory: ./frontend
         env:
